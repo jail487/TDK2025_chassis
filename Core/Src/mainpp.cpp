@@ -7,7 +7,7 @@
  *
  */
 #include "mainpp.h"
-#include "ROS1.h"
+#include "ros1.h"
 #include "pathsensor.h"
 #include "chassis_move.h"
 #include "script.h"
@@ -50,7 +50,7 @@ void setup(){
 	HAL_TIM_Base_Start_IT(&htim7);
 	HAL_TIM_Base_Start_IT(&htim6);
 	HAL_TIM_Base_Start_IT(&htim13);
-	chassis_setup();
+	Chassis::setup();
 	//lifter_setup();
 	path_setup();
 //	ros_setup();
@@ -64,12 +64,19 @@ void loop(void)
 
 
 void main_function(){
-	//path_setup();
 	setup();
 
+//	path_setup();
+
+	stage_4();
 	while(1){
 		//stage_1();
 		//stage_2();
+//		stage_4();
+//		circular_move(0, 4, 30);
+//		integral_move_w_const_v( 1, 30 );
+//		chassis_update_speed(0, -7, 0);
+
 		//lifter_measuredistance();
 
 	}
@@ -83,8 +90,9 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef*htim){
 	if (htim -> Instance == TIM6){
 //		chassis_move();
 		path(path_dir);
+		// not sure to comment out path(path_dir); or not
 		////ROS1::spinCycle();
-		chassis_update_speed(cmd_v_x,cmd_v_y,cmd_v_w);
+		Chassis::updateSpeed();
 		//move_mode();
 		ms++;
 		}

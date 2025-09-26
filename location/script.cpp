@@ -15,7 +15,7 @@
 int s = 0;
 int coffee_table = 1, cup_color = 0; // coffee_table: 1~4, cup_color: 1~2
 
-bool side = 0; // 0: left, 1: right 
+bool side = 1; // 0: left, 1: right
 
 void stage_1() {
    // setPath_finding_line(3, 0);Follow front path till find right and left line
@@ -92,27 +92,65 @@ void stage_2() {
     set_coffee_table(coffee_table);// Place the coffee cup based on the coffee table number
 }
 
-
+int stage_4_stage = 0;
 void stage_4() {
+
     float T = 15.0; // modify T to adjust speed
-    float decel_rate;
+    side = 1;
+
+
+    HAL_Delay(3000);
+    mission4_pre_adjust( T, side );
+    map_x = 0; map_y = 0; theta = 0;
+
     if ( side == 0 ) {
-        // left
+
         circular_move(side, 1, T);
+        stage_4_stage++;
         integral_move_w_decel(side, T);
+        stage_4_stage++;
         circular_move(side, 2, T);
+        stage_4_stage++;
         integral_move_w_const_v(side, T);
+        stage_4_stage++;
         circular_move(side, 3, T);
+        stage_4_stage++;
+        cmd_v_y = 0; cmd_v_w = 0;
     }
     else {
         // right
         // first a circular
         circular_move(side, 1, T);
+        cmd_v_x = 0; cmd_v_y = 0; cmd_v_w = 0;
+        HAL_Delay(500);
+
+        rotate_custom(-3);
+        HAL_Delay(500);
+
         // linear move w decelerate (r 60 to r 50)
-        integral_move_w_decel(side, T);    
+//        integral_move_w_decel(side, T);
+        integral_move_custom(0, -5, 0);
+        HAL_Delay(500);
+//        integral_move_custom(120, -1, 0);
+//
+//
+//        HAL_Delay(3000);
+
+        integral_move_w_accel(T, 120, 0);
+//        integral_move_custom(10, -10, 0);
+//        HAL_Delay(3000);
+        map_x = 0; map_y = 0; theta = 0;
         circular_move(side, 2, T);
-        integral_move_w_const_v(side, T);
+
+        HAL_Delay(500);
+        rotate_custom(-4);
+
+        HAL_Delay(500);
+//        integral_move_w_const_v(side, T);
+        integral_move_w_accel(T, 255, 0);
+        map_x = 0; map_y = 0; theta = 0;
         circular_move(side, 3, T);
+        cmd_v_y = 0; cmd_v_w = 0;
     }
 }
 

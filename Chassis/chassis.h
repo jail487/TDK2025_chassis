@@ -11,16 +11,19 @@
 
 
 
-void chassis_setup();
+namespace Chassis {
+
+void setup();
 void mecan_IK_transform(float _v_x,float _v_y,float _v_w);
 void mecan_FK_transform();
-void update_speed(float _v_x,float _v_y,float _v_w);
 void localization();
-void chassis_update_speed(float _v_x,float _v_y,float _v_w);
+void updateSpeed();
+void setSpeed(float _v_x, float _v_y, float _v_w);  // 設定速度指令
 void chassis_task();
 
 
 
+}  // end namespace Chassis
 
 extern float map_x, map_y, theta; // global coordinate
 extern float cmd_v_y,cmd_v_x,cmd_v_w;//local speed

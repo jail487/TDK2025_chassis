@@ -11,7 +11,7 @@
 #include <chassis.h>
 
 // extern float v_x, v_y, v_w, x, y, theta, cmd_v_x, cmd_v_y, cmd_v_w;
-bool mission_complete = true;
+bool mission_complete_ = true;
 bool receiveSpeedMode = false;
 extern int coffee_table, cup_color;
 
@@ -102,7 +102,7 @@ namespace ROS1 {
    * @param std_msgs::Bool
    */
   void callback_missonFinish(const std_msgs::Bool &msg) {
-    mission_complete = msg.data;
+    mission_complete_ = msg.data;
     return;
   }
 
