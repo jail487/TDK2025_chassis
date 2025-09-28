@@ -6,28 +6,35 @@
  */
 
 #include "ros.h"
-#include "../location/chassis_move.h" // not sure about the path
 #include <ros1.h>
 #include <chassis.h>
+#include "chassis_move.h"
 
-// extern float v_x, v_y, v_w, x, y, theta, cmd_v_x, cmd_v_y, cmd_v_w;
-bool mission_complete_ = true;
-bool receiveSpeedMode = false;
-extern int coffee_table, cup_color;
+extern float v_x, v_y, v_w, map_x, map_y, theta, cmd_v_x, cmd_v_y, cmd_v_w;
+extern bool mission_flag, achieve_flag;
+extern int coffeTable, cupColor;
+extern int stage ;
+extern float xDis_receive, yDis_receive;
+
+// Rate limiting variables
+static uint32_t last_pose_publish = 0;
+static uint32_t last_destination_publish = 0;
+static uint32_t last_speed_cmd_publish = 0;
+static const uint32_t PUBLISH_INTERVAL_MS = 50; // 20Hz max publishing rate
 
 ros::NodeHandle nh;
 
 /** STM Publishers **/
 //geometry_msgs::Twist chassis_current_speed;
-//geometry_msgs::Pose chassis_current_pose;
-std_msgs::Bool arriveDestination;
-std_msgs::Bool receiveSpeedCmd;
-//ros::Publisher pub_chassis("/odometry", &chassis_current_pose);
-ros::Publisher pub_arriveDestination("/arrive_destination", &arriveDestination);
-ros::Publisher pub_receiveSpeedCmd("/receive_speed_cmd", &receiveSpeedCmd);
+geometry_msgs::Pose chassis_current_pose;
+std_msgs::Int32 arriveDestination;
+std_msgs::Int32 currentStage;
+ros::Publisher pub_chassis("/odometry", &chassis_current_pose);
+//ros::Publisher pub_arriveDestination("/arrive_destination", &arriveDestination);
+ros::Publisher pub_currentStage("/current_stage", &currentStage);
 
 /** STM Subscribers **/
-ros::Subscriber<geometry_msgs::Twist> sub_chassis("/cmd_vel", ROS1::callback_Chassis);
+ros::Subscriber<std_msgs::Int32> sub_chassis("/cmd_Xoffset", ROS1::callback_Xoffset);
 ros::Subscriber<std_msgs::Bool> sub_missionFinish("/cmd_missionFinish", ROS1::callback_missonFinish);
 ros::Subscriber<std_msgs::Int32> sub_coffeeTable("/cmd_coffeeTable", ROS1::callback_coffeeTable);
 ros::Subscriber<std_msgs::Int32> sub_CupColor("/cmd_CupColor", ROS1::callback_CupColor);
@@ -46,55 +53,70 @@ namespace ROS1 {
   void init(void) {
     nh.initNode();
 
-    //nh.advertise(pub_chassis);
-    nh.advertise(pub_arriveDestination);
-    nh.advertise(pub_receiveSpeedCmd);
+    nh.advertise(pub_chassis);
+   // nh.advertise(pub_arriveDestination);
+    nh.advertise(pub_currentStage);
+    
     nh.subscribe(sub_chassis);
     nh.subscribe(sub_missionFinish);
-    //nh.subscribe(sub_elevator);
-    //nh.subscribe(sub_elevatorDoor);
-    //nh.subscribe(sub_basketDoor);
+    nh.subscribe(sub_coffeeTable);
+    nh.subscribe(sub_CupColor);
     return;
   }
-
+int spin  = 0;
   /**
    * @brief ROS1 循環單位。
    * @param void
    */
   void spinCycle(void) {
-    nh.spinOnce();
+    // Limit spinOnce frequency to 50Hz
+      nh.spinOnce();
+      spin++;
+
     return;
+  }
+
+  void pub_chassis_pose(void){
+      chassis_current_pose.position.x = map_x;
+      chassis_current_pose.position.y = map_y;
+      chassis_current_pose.orientation.w = theta;
+      pub_chassis.publish(&chassis_current_pose);
+      return;
   }
 
   /**
    * @brief 底盤到達目的地時發送至 ROS 並呼叫任務機構。
    * @param void 
    */
-  void pub_arrive_destination() {
-    arriveDestination.data = achieve_flag;
-    pub_arriveDestination.publish(&arriveDestination);
-    return;
-  }
+//  void pub_arrive_destination() {
+//      arriveDestination.data = achieve_flag;
+//      pub_arriveDestination.publish(&arriveDestination);
+//      return;
+//  }
 
   /**
    * @brief 底盤切換為接受ROS速度移動模式。
    * @param void
    */
-  void pub_receive_speed_cmd() {
-    receiveSpeedCmd.data = receiveSpeedMode;
-    pub_receiveSpeedCmd.publish(&receiveSpeedCmd);
-    return;
+  void pub_current_stage() {
+      if (ach()) {
+        currentStage.data = stage;
+      }
+      else {
+        currentStage.data = 0;
+      }
+      pub_currentStage.publish(&currentStage);
+      return;
   }
 
   /**
    * @brief Chassis callback, 接收 ROS 底盤速度指令。
    * @param geometry_msgs::Twist
    */
-  void callback_Chassis(const geometry_msgs::Twist &msg) {
-    cmd_v_x = msg.linear.x;
-    cmd_v_y = msg.linear.y;
-    cmd_v_w = msg.angular.z;
-    return;
+  void callback_Xoffset(const std_msgs::Int32 &msg) {
+      xDis_receive = msg.data;
+      //cmd_v_w = msg.angular.z;
+      return;
   }
 
   /**
@@ -102,8 +124,8 @@ namespace ROS1 {
    * @param std_msgs::Bool
    */
   void callback_missonFinish(const std_msgs::Bool &msg) {
-    mission_complete_ = msg.data;
-    return;
+      mission_flag = msg.data;
+      return;
   }
 
   /**
@@ -111,8 +133,10 @@ namespace ROS1 {
    * @param std_msgs::Int32
    */
   void callback_coffeeTable(const std_msgs::Int32 &msg) {
-    coffee_table = msg.data;
-    return;
+	  if(stage == 21){
+      coffeTable = (int)msg.data;
+	  }
+      return;
   }
 
   /**
@@ -120,8 +144,8 @@ namespace ROS1 {
    * @param std_msgs::Int32
    */
   void callback_CupColor(const std_msgs::Int32 &msg) {
-    cup_color = msg.data;
-    return;
+      cupColor = (int)msg.data;
+      return;
   }
 
 }

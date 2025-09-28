@@ -35,8 +35,8 @@
 #ifndef ROS_STM32_HARDWARE_H_
 #define ROS_STM32_HARDWARE_H_
 
-#include "stm32H7xx_hal.h"
-#include "stm32H7xx_hal_uart.h"
+#include "stm32h7xx_hal.h"
+#include "stm32h7xx_hal_uart.h"
 
 extern UART_HandleTypeDef huart1;
 

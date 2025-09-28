@@ -8,7 +8,7 @@
 #ifndef CHASSIS_H_
 #define CHASSIS_H_
 
-
+#include <stdint.h>
 
 
 namespace Chassis {
