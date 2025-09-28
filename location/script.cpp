@@ -8,6 +8,7 @@
 #include "chassis_move.h"
 #include "chassis.h"
 #include "pathsensor.h"
+#include "stage4.h"
 #include "stm32h7xx_hal.h"
 
 #define pi 3.14159265358979323846
@@ -175,73 +176,6 @@ void stage_3() {
 
     stop();
 }
-
-
-
-
-
-int stage_4_stage = 0;
-void stage_4() {
-
-    float T = 15.0; // modify T to adjust speed
-    side = 1;
-
-
-    HAL_Delay(3000);
-    mission4_pre_adjust( T, side );
-    map_x = 0; map_y = 0; theta = 0;
-
-    if ( side == 0 ) {
-
-        circular_move(side, 1, T);
-        stage_4_stage++;
-        integral_move_w_decel(side, T);
-        stage_4_stage++;
-        circular_move(side, 2, T);
-        stage_4_stage++;
-        integral_move_w_const_v(side, T);
-        stage_4_stage++;
-        circular_move(side, 3, T);
-        stage_4_stage++;
-        cmd_v_y = 0; cmd_v_w = 0;
-    }
-    else {
-        // right
-        // first a circular
-        circular_move(side, 1, T);
-        cmd_v_x = 0; cmd_v_y = 0; cmd_v_w = 0;
-        HAL_Delay(500);
-
-        rotate_custom(-3);
-        HAL_Delay(500);
-
-        // linear move w decelerate (r 60 to r 50)
-//        integral_move_w_decel(side, T);
-        integral_move_custom(0, -5, 0);
-        HAL_Delay(500);
-//        integral_move_custom(120, -1, 0);
-//
-//
-//        HAL_Delay(3000);
-
-        integral_move_w_accel(T, 120, 0);
-//        integral_move_custom(10, -10, 0);
-//        HAL_Delay(3000);
-        map_x = 0; map_y = 0; theta = 0;
-        circular_move(side, 2, T);
-
-        HAL_Delay(500);
-        rotate_custom(-4);
-
-        HAL_Delay(500);
-//        integral_move_w_const_v(side, T);
-        integral_move_w_accel(T, 255, 0);
-        map_x = 0; map_y = 0; theta = 0;
-        circular_move(side, 3, T);
-        cmd_v_y = 0; cmd_v_w = 0;
-    }
-}
-
 
 
 

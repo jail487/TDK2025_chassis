@@ -8,12 +8,13 @@
 #ifndef SCRIPT_H_
 #define SCRIPT_H_
 
+#include "stage4.h"
+
 //void ach(bool ach);
 void script();
 void stage_1();
 void stage_2();
 void stage_3();
-void stage_4();
 void testt();
 
 

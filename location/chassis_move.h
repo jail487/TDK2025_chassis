@@ -101,7 +101,6 @@ void move_mode(int mode) ;
 
 //moving function
 void integral_move();//1
-void integral_move_custom(float x, float y, float w);
 void followPath(int path_dir) ;
 
 void path_moveDis(); //2
@@ -111,20 +110,13 @@ void direct_moveDistance();
 void moveDistance();
 void path_findLine();
 void direct_move_find_line();
-void circular_move( bool side, int step, float T);
-void mission4_pre_adjust( float T, bool side );
-void rotate_custom(float deg);
-
 
 //update move mode
 void integral_move_to (float x,float y,float w);
-void integral_move_w_const_v( bool side, float T);
-void integral_move_w_decel( bool side, float T );
 void setPath_distance(float path_distance,int _path_dir, float speed);
 void set_directMove_findLine(int _dir, int _line_type, float speed);
 void set_directMove(int direction, float _distance, float _angle, float speed);
 void setPath_finding_line(int _line_type, int _path_dir, float speed);
-void integral_move_w_accel( float T, float x_, float y_ );
 
 void setLifter(int frontLifter,int backLifter,float chassisSP);
 void setmoveDistance(float x_dis, float y_dis ,float angle ,float speed,int _accel, int rotation_dir = 1); // angle: 目標角度（度）, rotation_dir: 旋轉方向控制
